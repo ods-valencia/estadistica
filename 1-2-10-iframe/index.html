@@ -1,0 +1,7156 @@
+<!DOCTYPE html>
+<html lang="ca" class="no-js">
+    <head>
+        <meta charset="utf-8">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js" integrity="sha384-bPV3mA2eo3edoq56VzcPBmG1N1QVUfjYMxVIJPPzyFJyFZ8GFfN7Npt06Zr23qts" crossorigin="anonymous"></script>
+        <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?version=4.8.0&features=Promise%2CString.prototype.includes%2CCustomEvent%2CArray.prototype.includes%2CArray.prototype.find%2CObject.assign%2CObject.values%2CObject.entries%2CArray.from%2CSet%2CArray.prototype.findIndex%2Cfetch"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/javascript-canvas-to-blob/3.15.0/js/canvas-to-blob.min.js"></script>
+
+        <script>
+// This is where we initialise any global variables, namespaced in "opensdg".
+var opensdg = {
+
+  // A base URL for asynchronous calls to SDG data.
+  remoteDataBaseUrl: 'https://ods-valencia.github.io/data/ca',
+
+  chartConfigAlterations: [],
+  // A hook which can be used to modify the configuration for Chart.js.
+  chartConfigAlter: function(callback) {
+    this.chartConfigAlterations.push(callback);
+  },
+
+  tableConfigAlterations: [],
+  // A hook which can be used to modify the configuration for Datatables.
+  tableConfigAlter: function(callback) {
+    this.tableConfigAlterations.push(callback);
+  },
+
+  // A hook which can be replaced to alter whether/how the values that are
+  // displayed on indicator tables/graphs get rounded. A "context" parameter
+  // is also passed which contains additional information.
+  dataRounding: function(value, context) {
+    // Alterations go here.
+    return value;
+  },
+
+  // A hook which can be used to alter the data before it is displayed on charts/tables.
+  dataDisplayAlterations: [],
+  dataDisplayAlter: function(callback) {
+    this.dataDisplayAlterations.push(callback);
+  },
+
+  // Disaggregations which should be ignored on indicator pages.
+  ignoredDisaggregations: null,
+
+  language: 'ca',
+
+  language_numbers: 'ca',
+
+  mapColors: {
+    "default": [
+        "#c4e1c6",
+        "#b0d1b3",
+        "#9bc2a1",
+        "#87b28f",
+        "#74a37c",
+        "#60946b",
+        "#4d8559",
+        "#3a7747",
+        "#276836"
+    ]
+},
+};
+
+</script>
+
+        <script>
+// JavaScript container for translation data.
+var translations = {
+  //Javascript version of the "t" filter from jekyll-open-sdg-plugins.
+  t: function(key) {
+
+    if (!key || typeof key !== 'string') {
+      return '';
+    }
+
+    // The majority of uses of this function are to translate disaggregation
+    // data. To spare data providers of needing to enter "data." in front of
+    // their disaggregation data, we specifically look for that here.
+    if (typeof this.data === 'object' && this.data !== null && this.data[key]) {
+      return this.data[key];
+    }
+
+    var originalKey = key;
+    var drilled = this;
+    var levelsDrilled = 0;
+    var levels = key.split('.');
+
+    for (var level in levels) {
+      // If we have drilled down to soon, abort.
+      if (typeof drilled !== 'object') {
+        break;
+      }
+
+      if (levels[level] in drilled) {
+        drilled = drilled[levels[level]];
+        levelsDrilled += 1;
+      }
+    }
+
+    // If we didn't drill the right number of levels, return the original string.
+    if (levels.length != levelsDrilled) {
+      return originalKey;
+    }
+
+    // Otherwise we must have drilled all the way.
+    return drilled;
+  },
+};
+</script>
+
+        <!-- Basic Page Needs
+        ================================================== -->
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"><!-- Mobile Specific Metas
+        ================================================== -->
+        <meta name="HandheldFriendly" content="True">
+        <meta name="MobileOptimized" content="320">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Title and meta description
+        ================================================== -->
+
+        
+    <title>
+        
+        Indicador 1.2.10 -
+        
+        Població de 80 o més anys que viuen sols - Indicadors per als Objectius de Desenvolupament Sostenible
+    </title>
+
+
+
+        
+        <meta name="robots" content="noindex, nofollow">
+        
+
+        <!--[if IE 9]>
+        <script src="/estadistica/assets/js/lib/classList.js"></script>
+        <![endif]-->
+
+        <link rel="apple-touch-icon" sizes="180x180" href="/estadistica/assets/img/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/estadistica/assets/img/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/estadistica/assets/img/favicons/favicon-16x16.png">
+<link rel="icon" type="image/x-icon" href="/estadistica/assets/img/favicons/favicon.ico" />
+
+        
+
+        
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+        <link res="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css" crossorigin="">
+        <link rel="stylesheet" href="/estadistica/assets/css/style.css?v=20261201075032">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.3.4/dist/leaflet.css"
+          integrity="sha512-puBpdR0798OZvTTbP4A8Ix/l+A4dHDD0DGqYW6RQ+9jxkRFclaxxQb/SJAWZfWAkuyeQUytO7+7N4QKrDh+drA=="
+          crossorigin=""/>
+        <link rel="stylesheet" href="https://cdn.rawgit.com/socib/Leaflet.TimeDimension/master/dist/leaflet.timedimension.control.min.css"  crossorigin=""/>
+        <link rel="stylesheet" href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css'  crossorigin=""/>
+        <link rel="stylesheet" href="https://bowercdn.net/c/leaflet.zoomhome-latest/dist/leaflet.zoomhome.css"  crossorigin=""/>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-search@2.9.7/dist/leaflet-search.min.css" crossorigin="">
+        <link rel="stylesheet" href="https://cdn.kiprotect.com/klaro/v0.7/klaro.min.css" crossorigin=""/>
+        
+
+        
+
+
+        <!--[if IE]>
+        <link rel="stylesheet" href="/estadistica/assets/css/ie.css">
+        <![endif]-->
+
+        
+
+    </head>
+<body class="language-ca
+layout-indicator-iframe
+">
+<!-- <div class="container"> -->
+
+<script>translations['header'] = {"alpha":"Alfa","default_contrast":"Contrast per defecte","disable_high_contrast":"Desactivar alt contrast","disclaimer":"Aquest és un lloc web en desenvolupament.","enable_high_contrast":"Habilitar alt contrast","hide_menu":"Amaga el menú de navegació","high_contrast":"Alt contrast","internet_explorer_message":"Hem detectat que estàs utilitzant Internet Explorer per visitar aquest lloc web. Internet Explorer ara està sent eliminat gradualment per Microsoft. Com a resultat, aquest lloc web ja no admet cap versió d'Internet Explorer. Algunes funcions d'aquest lloc no funcionaran. Hauríeu d'utilitzar un navegador modern com Edge, Chrome, Firefox o Safari. Si teniu dificultats per instal·lar o accedir a un navegador diferent, poseu-vos en contacte amb el vostre equip d'assistència informàtica.","internet_explorer_message_title":"Aquest navegador d'Internet ja no és compatible","logo_title":"Vés a la pàgina d'inici","show_menu":"Mostra el menú de navegació","skip_link":"Saltar al contingut principal","tag_line":"17 Objectius per a transformar el nostre món","toggle_menu":"Menú d'alternança. Feu clic per ampliar o reduir el menú.","toggle_search":"Barra de cerca. Feu clic per ampliar o reduir la barra de cerca."};</script>
+
+
+<script type="text/template" id="item_template">
+  <% _.each(fields, function(fieldItem) { %>
+    <div class="variable-selector
+      <% if(allowedFields.indexOf(fieldItem.field) == -1) { %> disallowed <% }%>
+      <% if (typeof childFields !== 'undefined' && childFields.indexOf(fieldItem.field) !== -1) { %> child <% }%>
+      "
+      data-field="<%=fieldItem.field%>"
+    >
+      <button class='accessBtn' tabindex='0' aria-expanded='false'
+        <% if(allowedFields.indexOf(fieldItem.field) == -1) { %>
+        aria-describedby='variable-hint-<%=fieldItem.field.replace(/ /g, '-')%>'
+        <% }%>
+      >
+        <% if(allowedFields.indexOf(fieldItem.field) == -1) { %><h6><% } else { %><h5><% } %>
+          <span aria-hidden="true"><%=translations.t(fieldItem.label)%><i class="fa fa-chevron-down"></i></span>
+          <span class="sr-only">Mostra subcategories: <%=translations.t(fieldItem.label)%></span>
+        <% if(allowedFields.indexOf(fieldItem.field) == -1) { %></h6><% } else { %></h5><% } %>
+      </button>
+      <div class="variable-options">
+        <fieldset>
+          <legend class="sr-only">Subcategoríes - <%=translations.t(fieldItem.field)%></legend>
+          <div>
+            <button data-type="select">Seleccionar-ho tot</button>
+            <button data-type="clear">Netegeu-ho tot</button>
+          </div>
+          <% _.each(fieldItem.values, function(item) { %>
+            <label>
+              <input type="checkbox" <%=item.checked ? 'checked' : ''%> value="<%=item.value%>" data-field="<%=fieldItem.field%>" /><%=translations.t(item.value)%>
+            </label>
+          <% }); %>
+        </fieldset>
+      </div>
+
+      <% if(allowedFields.indexOf(fieldItem.field) == -1) { %>
+        <div class="variable-hint" id="variable-hint-<%=fieldItem.field.replace(/ /g, '-')%>">Disponible quan es selecciona «<%= translations.t(_.find(edges, { To: fieldItem.field }).From) %>»
+        </div>
+        <div class="no-data-hint" id="no-data-hint-<%=fieldItem.field.replace(/ /g, '-')%>">
+          No hi ha opcions disponibles a causa dels filtres anteriors
+        </div>
+      <% }%>
+
+    </div>
+  <% }); %>
+</script>
+
+<script type="text/template" id="units_template">
+  
+  <% if(units.length > 1) { %>
+  
+    <h4>Unitat de mesura</h4>
+    <fieldset>
+      <legend class="sr-only">Unitat de mesura</legend>
+      <% _.each(units, function(unitsItem, index) { %>
+        <% var checked = (selectedUnit) ? (selectedUnit==unitsItem) : (index==0); %>
+        <label><input type="radio" name="unit" value="<%=unitsItem%>" tabindex=0 <%=checked ? 'checked' : ''%> /> <%=translations.t(unitsItem)%></label>
+      <% }); %>
+    </fieldset>
+  
+  <% } %>
+  
+</script>
+
+<script type="text/template" id="series_template">
+  
+  <% if(serieses.length > 1) { %>
+  
+    <h4>Sèrie</h4>
+    <fieldset>
+      <legend class="sr-only">Sèrie</legend>
+      <% _.each(serieses, function(seriesItem, index) { %>
+        <% var isProxy = (proxySerieses.includes(seriesItem)) %>
+        <% var checked = (selectedSeries) ? (selectedSeries==seriesItem) : (index==0); %>
+        <label><input type="radio" name="series" value="<%=seriesItem%>" tabindex=0 <%=checked ? 'checked' : ''%> /> <%=translations.t(seriesItem)%> <%=isProxy ? proxyPill : ''%></label>
+      <% }); %>
+    </fieldset>
+  
+  <% } %>
+  
+</script>
+
+<script>translations['indicator'] = {"annotation_2030_target":"Fita 2030","announce_data_added":"Gràfic i taula actualitzats per incloure les dades.","announce_data_not_available":"El gràfic i la taula no mostren dades.","announce_data_removed":"Gràfic i taula actualitzats per excloure les dades.","apply":"Aplicar","cancel":"Cancel · lar","change_breakdowns":"Canviar avaries","chart":"Gràfic","chart_annotation":"Anotació en el gràfic","clear_all":"Netegeu-ho tot","clear_selections":"Elimineu seleccions","data_keyboard_navigation":"Premeu Intro per navegar pels punts de dades amb les tecles de fletxa esquerra i dreta.","data_not_available":"Aquesta informació no està disponible. Trieu dades alternatives a mostrar.","data_tabular_alternative":"Per l'alternativa de dades tabulars, vegeu la pestanya Taula.","dataset_size_warning":"Hi ha massa conjunts de dades a mostrar en el gràfic. No es mostrarà tot fins que elimineu algunes seleccions.","download_chart":"Descarregar CSV del gràfic","download_chart_image":"Descarregar imatge del gràfic","download_chart_image_title":"Descarregar gràfic com imatge","download_csv":"Descarregar CSV","download_csv_title":"Descarregar com CSV","download_geojson":"Descarregar GeoJSON","download_geojson_title":"Descarregar com a GeoJSON","download_headline":"Descarregar CSV global","download_headline_title":"Descarregar dades globals com CSV","download_source":"Descarregar CSV font","download_source_for_disaggregations":"Baixeu CSV font per a les desagregacions","download_source_sdmx":"Descarregar SDMX font","download_source_sdmx_title":"Descarregar les dades font com SDMX","download_source_title":"Descarregar les dades font com CSV","download_table":"Descarregueu la taula CSV","edit":"Editar","edit_configuration":"Editar la configuració","edit_data":"Editar dades","edit_metadata":"Editar metadades","empty_metadata_placeholder":"No disponible per a aquest indicador","empty_metadata_placeholder_sources":"No disponible per a aquesta font","footnote":"Nota","geographical_area":"Àrea geogràfica","global_metadata":"Metadades globals","global_metadata_blurb":"Aquesta taula proporciona informació sobre les metadades dels indicadors ODS tal com els defineix la Comissió d'Estadística de la ONU. La <a href=\"https://unstats.un.org/sdgs/metadata/\">Divisió d'Estadística de les Nacions Unides proporciona</a> les metadades globals completes.","headline_data":"Dades de titular","legend_help":"Feu clic a la llegenda per a eliminar línies individuals del gràfic.","loading":"Carregant","loading_map":"Carregant mapa","map":"Mapa","map_fullscreen":"Veure mapa a pantalla completa","map_fullscreen_exit":"Sortir del mapa a pantalla completa","map_search":"Cercar","map_search_cancel":"Neteja la cerca al mapa","map_search_hide":"Ocultar cerca","map_search_show":"Mostrar cerca","map_slider_back":"Consulta les dades del mapa del període de temps anterior","map_slider_forward":"Consulta les dades del mapa per al proper període de temps","map_slider_keyboard":"Visualitza les dades del mapa durant tot el període de temps utilitzant les tecles de fletxa esquerra i dreta","map_slider_mouse":"Navega per les dades del mapa per període de temps","map_year_slider":"Control lliscant de l'any","map_zoom_home":"Restableix el zoom del mapa predeterminat","map_zoom_in":"Amplia el mapa","map_zoom_out":"Allunya el mapa","national_metadata":"Metadades nacionals","national_metadata_blurb":"Aquesta taula proporciona metadades de l'indicador real disponible a partir de les estadístiques de %country_name més properes al corresponent indicador global SDG. Recordeu que fins i tot quan l'indicador global d'ODS estigui totalment disponible a partir de les estadístiques de %country_adjective, s'ha de consultar aquesta taula per obtenir informació sobre la metodologia nacional i una altra informació de metadades específics de %country_adjective.","next":"Següent indicador","no_data_hint":"No hi ha opcions disponibles a causa dels filtres anteriors","no_headline_data":"No hi ha dades de titulars disponibles","plot_legend_description":"Llegenda del gràfic: llista de línies incloses en el gràfic","previous":"Indicador anterior","proxy":"Proxy","proxy_description":"Aquest indicador conté algunes dades alternatives a les especificades per les Nacions Unides (ONU). Aquest indicador és la concordança més adequada disponible actualment.","select_all":"Seleccionar-ho tot","series":"Sèrie","series_help":"Trieu categories de les llistes desplegables a continuació per veure diferents desglossaments de les dades. Alguns no estaran disponibles fins que es triï un nivell superior.","source":"Font","sources":"Fonts","status":"Estat de l'indicador","sub_categories":"Subcategoríes","sub_categories_show":"Mostra subcategories:","table":"Taula","table_column_sort":"Feu clic per a ordenar per aquesta columna","tags":"Etiquetes","total":"Total","unit":"Unitat","unit_of_measurement":"Unitat de mesura","units_type":"Tipus d'unitats","variable_hint":"Disponible quan es selecciona «%field»","view_indicator_list":"Veure la llista d'indicadors d'aquest objectiu"};</script>
+
+<script>translations['data'] = {"0-10 scale":"Escala de 0 a 10","1000 tn CO2":"1000 tones de CO2","AOWDC":"Agregat de: aigua_desenvolupament local_sostenibilitat transversal","Age":"Edat","Air_Pollutants":"Contaminants de l'aire","Area":"Àrea","Average Ha":"Mitjana de Ha","Average days":"Mitjana de dies","Barcelona Metropolitan Area":"Àrea Metropolitana Barcelona","Barcelona(0-15 population)":"Barcelona(població 0-15 anys)","Basic_Skill":"Habilitats bàsiques","Catalan":"Català","Central position":"Posició central","City":"Ciutat","Commerce":"Comerç","Commerce_Consumption_Tourism":"Comerç_Consum_Turisme","Confidence_Interval_95%":"Interval de confiança 95%","Cultural activity":"Activitat cultural","Cumulated GDP Growth":"Creixement acumulat del PIB","Difference between positive and negative responses":"Diferència entre respostes positives i negatives","Differential higuest lowest rate":"Diferencial de la taxa més baixa","District":"Districte","Domestic":"Domèstic","Embarcacions Auxiliars":"Embarcacions Auxiliars","Embarcacions d'Arrossegament":"Embarcacions d'Arrossegament","Embarcacions d'Arts menors":"Embarcacions d'Arts menors","Embarcacions d'Encerclament":"Embarcacions d'Encerclament","Energy":"Energia","English":"Anglès","Entity":"Entitat","Entrepreneurial Activity Rate":"Taxa d'activitat empresarial","European Union":"Unió Europea","Euros per night":"Euros per nit","Euros per total stay":"Euros per estada total","Female":"Dona","Gender":"Sexe","Geographical_Area":"Àrea Geogràfica","Group_Age":"Edat del grup","High position":"Posició alta","Homeless":"Sense habitatge","Housing":"Habitatge","Inadequate housing":"Habitatge inadequat","Index":"Índex","Index (0-3)":"Índex (0-3)","Industrial":"Industrial","Kg per 1.000 euros of GVA":"Kg per 1.000 euros de VAB","Kg/inhabitant/day":"Kg/habitant/dia","Language":"Idioma","Litres":"Litres","Low position":"Posició baixa","Male":"Home","Mathematics":"Matemàtiques","Mean":"Mitjana","Men":"Homes","Milion cubic meter":"Milions de metres cúbics","Million euros":"Milions d'euros","Mobility and air quality":"Mobilitat i qualitat de l'aire","Month":"Mes","Neighbourhood":"Barri","Number of illegal settlements":"Nombre d'assentaments il·legals","Others":"Altres","Over 64 years":"Més de 64 anys","People living in illegal settlements":"Persones que viuen en assentaments il·legals","Percentage":"Percentatge","Percentage annual variation":"Variació percentual anual","Popular festival":"Festival popular","Port and Airport":"Port i Aeroport","Public library":"Biblioteca pública","Rate per 1.000":"Taxa per 1.000","Rate per 100.000":"Taxa per 100.000","Rate per mil":"Taxa per mil","Rating 0-10":"Puntuació 0-10","Ratio 80/20":"Ràtio 80/20","Roofless":"Sense sostre","Science and Technology":"Ciència i Tecnologia","Social emergencies":"Emergències socials","Spain":"Espanya","Spanish":"Castellà","Tonnes":"Tonelades","Total Emissions":"Emissions totals","Total Number":"Número Total","Total Number in Thousands":"Número total en milers","Total Number per 100.000 inhabitants":"Número total per 100.000 habitants","Transport":"Transport","Type":"Tipus","Type_Cultural_Service":"Tipus de servei cultural","Type_Housing":"Tipus Habitatge","Type_Public_Transport":"Tipus de transport públic","Type_assistance":"Tipus atenció","Type_of_boat":"Tipus d'embarcació","Unsafe housing":"Habitatge insegur","Urban green spaces":"Espais verds urbans","Urgent social situations":"Urgències socials","Value":"Valor","Waste":"Residus","Waste Treatment":"Tractament de residus","Women":"Dones","Year":"Any","m2 per habitant":"m2 per habitant","total":"Total","x1000 Mt of CO2":"x1000 Mt de CO2","x1000 tons of CO2":"x1000 tones de CO2"};</script>
+
+
+<div class="heading goal-banner indicator goal-1">
+    <div class="container">
+        <div class="row">
+            
+            <div class="col-4 col-md-3 col-lg-2 goal-icon goal-tiles">
+                <a href="/estadistica/1/" aria-label="Consulta els objectius i els indicadors de Goal 1" title="Consulta els objectius i els indicadors de Goal 1">
+                    <img src="https://open-sdg.org/sdg-translations/assets/img/goals/ca/1.png"
+                        alt="Fi de la Pobresa - Objectiu 1"
+                        id="goal-1"
+                        class="goal-icon-image goal-icon-image-" />
+                </a>
+            </div>
+            <div class="col-8 col-md-9 col-lg-10 indicator-details">
+            
+                <div>
+                    <h1>
+                        
+                        Indicador 1.2.10
+                        
+                        <span class="lead-copy">Població de 80 o més anys que viuen sols</span>
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="main-content" class="container goal-1" role="main">
+  
+
+  
+
+  
+
+  
+<div class="row indicator-progress">
+    <div class="col-sm-2 progress-status-heading">
+        
+    </div>
+    <div class="col-sm-10">
+        
+    
+    
+
+
+    </div>
+</div>
+
+
+  
+
+
+  
+
+
+
+<div class="row"
+  id="indicatorData"
+  data-indicatorid='indicator_1-2-10'
+  data-id="1-2-10"
+  data-country="València"
+  data-charttitle="Població de 80 o més anys que viuen sols"
+  data-charttitles="[]"
+  data-measurementunit=""
+  data-xaxislabel=""
+  data-showdata="true"
+  data-graphtype="line"
+  data-graphtypes="null"
+  data-geocoderegex=""
+  data-showmap="true"
+  data-startvalues="[]"
+  data-graphlimits="[]"
+  data-stackeddisaggregation=""
+  data-graphannotations="[]"
+  data-graphtargetlines="null"
+  data-graphseriesbreaks="null"
+  data-indicatordownloads="null"
+  data-dataschema="{&quot;fields&quot;:[{&quot;name&quot;:&quot;Year&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Any&quot;},{&quot;name&quot;:&quot;Gender&quot;,&quot;type&quot;:&quot;string&quot;,&quot;constraints&quot;:{&quot;enum&quot;:[&quot;Homes&quot;,&quot;Dones&quot;,&quot;&quot;]},&quot;title&quot;:&quot;Sexe&quot;},{&quot;name&quot;:&quot;GeoCode&quot;,&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;GeoCode&quot;},{&quot;name&quot;:&quot;Value&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Valor&quot;}]}"
+  data-compositebreakdownlabel=""
+  data-precision="[]"
+  data-proxy=""
+  data-proxyseries="null"
+>
+  
+  <span role="status" class="visually-hidden" id="indicator-data-view-status"></span>
+  <span role="status" class="visually-hidden" id="indicator-data-unit-status"></span>
+  <span role="status" class="visually-hidden" id="indicator-data-series-status"></span>
+  <div id="indicator-sidebar" class="indicator-sidebar col-md-3">
+    <div id="serieses"></div>
+<div id="units"></div>
+<div id="toolbar">
+  <span id="series-help">
+    <h4>Subcategoríes</h4>
+    <p>Trieu categories de les llistes desplegables a continuació per veure diferents desglossaments de les dades. Alguns no estaran disponibles fins que es triï un nivell superior.</p>
+  </span>
+  <div id="fields">
+    <p class="async-loading" data-img="/estadistica/assets/img/loading-small.gif"></p>
+  </div>
+</div>
+
+  </div>
+  <div id="indicator-main" class="indicator-main col-md-9">
+    
+
+
+
+
+<div id="headlineTable">
+
+  <div id="datatables">
+
+    
+    <a role="button" href="https://ods-valencia.github.io/data/ca/headline/1-2-10.csv" class="btn btn-primary btn-download" download="indicator_1-2-10.csv" tabindex="0" role="button">Descarregar CSV global</a>
+    
+    <a role="button" href="https://ods-valencia.github.io/data/ca/data/1-2-10.csv" class="btn btn-primary btn-download" download='indicator_1-2-10.csv' tabindex='0' role='button'>Descarregar CSV font</a>
+
+    <p class="no-js-disaggregation-hint">Baixeu CSV font per a les desagregacions</p>
+
+    
+    <h3>Dades de titular</h3>
+    <table class="table-responsive table table-hover dataTable no-footer" role="grid">
+      <caption>Població de 80 o més anys que viuen sols</caption>
+      <thead>
+        
+        
+        <th scope="col">Year</th>
+        
+        
+        
+        <th scope="col">Value</th>
+        
+        
+        
+        <th scope="col" class="table-value">GeoCode</th>
+        
+        
+      </thead>
+      <tbody>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>19855</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>19494</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>19521</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>19288</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>18637</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>18987</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>19173</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>19119</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>19006</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>18695</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>18350</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>17923</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>17392</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>16962</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>16412</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>15834</td>
+          
+          
+          
+          <td class="table-value"></td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>688</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>681</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>710</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>717</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>725</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>750</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>778</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>792</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>814</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>806</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>818</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>817</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>807</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>791</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>778</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>789</td>
+          
+          
+          
+          <td class="table-value">d1</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1348</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1340</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1357</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1355</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1338</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1374</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1436</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1467</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1473</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1480</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1493</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1459</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1469</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1462</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1430</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1405</td>
+          
+          
+          
+          <td class="table-value">d2</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1572</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1608</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1619</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1594</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1572</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1591</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1611</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1636</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1654</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1640</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1625</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1600</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1568</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1560</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1531</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1529</td>
+          
+          
+          
+          <td class="table-value">d3</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>800</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>752</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>737</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>698</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>666</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>663</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>680</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>668</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>647</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>622</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>602</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>587</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>587</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>581</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>542</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>494</td>
+          
+          
+          
+          <td class="table-value">d4</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1383</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1373</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1382</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1366</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1322</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1325</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1340</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1350</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1352</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1383</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1377</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1358</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1316</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1282</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1262</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1209</td>
+          
+          
+          
+          <td class="table-value">d5</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>887</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>837</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>805</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>783</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>768</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>783</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>786</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>781</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>774</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>741</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>703</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>673</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>656</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>635</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>628</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>594</td>
+          
+          
+          
+          <td class="table-value">d6</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1466</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1501</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1498</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1504</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1450</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1486</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1528</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1528</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1505</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1473</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1436</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1433</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1341</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1277</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1224</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1175</td>
+          
+          
+          
+          <td class="table-value">d7</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1292</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1256</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1252</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1197</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1146</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1157</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1174</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1168</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1162</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1152</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1127</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1065</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1011</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>984</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>898</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>855</td>
+          
+          
+          
+          <td class="table-value">d8</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1275</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1241</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1226</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1239</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1200</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1212</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1162</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1172</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1168</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1116</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1085</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1088</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1039</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1033</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1000</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>944</td>
+          
+          
+          
+          <td class="table-value">d9</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1789</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1746</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1766</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1753</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1640</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1683</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1677</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1652</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1611</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1587</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1550</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1505</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1446</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1402</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1333</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1267</td>
+          
+          
+          
+          <td class="table-value">d10</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1424</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1396</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1438</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1461</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1428</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1472</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1509</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1500</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1497</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1467</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1433</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1423</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1403</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1374</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1341</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1315</td>
+          
+          
+          
+          <td class="table-value">d11</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1371</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1345</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1355</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1344</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1281</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1291</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1275</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1260</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1264</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>1258</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>1237</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>1198</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>1155</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>1117</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>1113</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>1065</td>
+          
+          
+          
+          <td class="table-value">d12</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>958</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>939</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>932</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>916</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>857</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>857</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>895</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>867</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>857</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>839</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>801</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>761</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>714</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>677</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>669</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>607</td>
+          
+          
+          
+          <td class="table-value">d13</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>710</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>677</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>675</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>663</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>649</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>675</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>660</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>663</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>637</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>616</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>607</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>591</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>589</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>572</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>557</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>518</td>
+          
+          
+          
+          <td class="table-value">d14</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>1151</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>1099</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>1102</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>1067</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>1009</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>1039</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>1061</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>1014</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>1007</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>969</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>937</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>894</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>850</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>828</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>764</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>746</td>
+          
+          
+          
+          <td class="table-value">d15</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>929</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>912</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>884</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>844</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>820</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>844</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>851</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>840</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>822</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>794</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>762</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>729</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>717</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>685</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>649</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>637</td>
+          
+          
+          
+          <td class="table-value">d16</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>268</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>250</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>241</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>241</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>241</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>240</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>229</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>225</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>227</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>220</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>217</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>209</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>210</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>203</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>203</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>203</td>
+          
+          
+          
+          <td class="table-value">d18</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>421</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>423</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>416</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>406</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>382</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>396</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>379</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>399</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>396</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>387</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>398</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>396</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>384</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>370</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>358</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>349</td>
+          
+          
+          
+          <td class="table-value">d19</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>123</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>118</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>126</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>140</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>143</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>149</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>139</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>145</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>130</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>129</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>132</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>133</td>
+          
+          
+          
+          <td class="table-value">d171</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>123</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>118</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>126</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>140</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>143</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>149</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>139</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>145</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>130</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>129</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>132</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>133</td>
+          
+          
+          
+          <td class="table-value">d172</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>123</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>118</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>126</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>140</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>143</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>149</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>139</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>145</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>130</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>129</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>132</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>133</td>
+          
+          
+          
+          <td class="table-value">d173</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2024</td>
+          
+          
+          
+          <td>123</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2023</td>
+          
+          
+          
+          <td>118</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2022</td>
+          
+          
+          
+          <td>126</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2021</td>
+          
+          
+          
+          <td>140</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2020</td>
+          
+          
+          
+          <td>143</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2019</td>
+          
+          
+          
+          <td>149</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2018</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2017</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2016</td>
+          
+          
+          
+          <td>139</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2015</td>
+          
+          
+          
+          <td>145</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2014</td>
+          
+          
+          
+          <td>142</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2013</td>
+          
+          
+          
+          <td>137</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2012</td>
+          
+          
+          
+          <td>130</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2011</td>
+          
+          
+          
+          <td>129</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2010</td>
+          
+          
+          
+          <td>132</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+        <tr>
+          
+          
+          <td>2009</td>
+          
+          
+          
+          <td>133</td>
+          
+          
+          
+          <td class="table-value">d174</td>
+          
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </div>
+
+  
+  <div id="datatableFooter">
+    
+    
+    <p>Àrea geogràfica: València</p>
+    
+    
+    <p>Unitat de mesura: </p>
+    
+    
+    <p>Nota: </p>
+    
+  </div>
+  
+
+</div>
+
+
+<section>
+
+  <p class="async-loading" data-img="/estadistica/assets/img/loading-small.gif"></p>
+
+  <div class="async-loaded mt-4" style="display:none;">
+
+    <div style="display: none;">
+    <span id="table-alternative">Per l'alternativa de dades tabulars, vegeu la pestanya Taula.</span>
+  </div>
+  <ul class="nav nav-tabs non-stacking-tabs data-view" role="tablist">
+    
+    <li role="presentation"
+      class="
+        nav-item
+        
+        
+      ">
+      <button
+        class="nav-link active"
+        data-bs-toggle="tab"
+        role="tab"
+        type="button"
+        
+          id="tab-chartview"
+          data-bs-target="#chartview"
+          aria-controls="chartview"
+          aria-describedby="table-alternative"
+          data-on="click"
+data-event-category="Tab change"
+data-event-action="Change data view"
+data-event-label="Change to Chart tab"
+
+        
+      >Gràfic</button>
+    </li>
+    
+    <li role="presentation"
+      class="
+        nav-item
+        
+        
+      ">
+      <button
+        class="nav-link "
+        data-bs-toggle="tab"
+        role="tab"
+        type="button"
+        
+          id="tab-tableview"
+          data-bs-target="#tableview"
+          aria-controls="tableview"
+          data-on="click"
+data-event-category="Tab change"
+data-event-action="Change data view"
+data-event-label="Change to Table tab"
+
+        
+      >Taula</button>
+    </li>
+    
+    <li role="presentation"
+      class="
+        nav-item
+        map
+        
+      ">
+      <button
+        class="nav-link "
+        data-bs-toggle="tab"
+        role="tab"
+        type="button"
+        
+          id="tab-mapview"
+          data-bs-target="#mapview"
+          aria-controls="mapview"
+          data-no-disagg="true"
+          data-on="click"
+data-event-category="Tab change"
+data-event-action="Change data view"
+data-event-label="Change to Map tab"
+
+        
+      >Mapa</button>
+    </li>
+    
+  </ul>
+  
+    <div class="tab-content data-view">
+    
+      
+        <div role="tabpanel" class="tab-pane active" id="chartview">
+          
+
+    <div id="dataset-size-warning" style="display:none" role="alert">
+      <i class="fa fa-bolt"><span class="sr-only">Avís:</span></i>
+      Hi ha massa conjunts de dades a mostrar en el gràfic. No es mostrarà tot fins que elimineu algunes seleccions.
+    </div>
+
+    
+    <div id="selectionsChart">
+      <figure role="group">
+        <div id="chart-canvas">
+          <h4 id="chart-heading" class="chart-title">
+            Població de 80 o més anys que viuen sols
+          </h4>
+          <div id="chart" class="plot-container">
+            <canvas
+    role="img"
+    aria-labelledby="chart-heading"
+    aria-describedby="table-alternative chart-annotations"
+    tabindex="0"
+ ></canvas>
+
+          </div>
+          <div id="plotLegend"></div>
+          
+
+
+
+<div id="selectionChartFooter" class="table-footer-text">
+  <h5 class="sr-only">Chart details</h5>
+    <dl>
+        
+
+        
+        <dt>Àrea geogràfica:</dt>
+        <dd>València</dd>
+        
+
+        <dt class="data-controlled-footer-field unit-from-data">Unitat de mesura:</dt>
+        <dd class="data-controlled-footer-field unit-from-data"></dd>
+
+        
+
+        
+
+        
+
+        
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        >Nota:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        ></dd>
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        >Dades actualitzades per última vegada:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        ></dd>
+        
+        
+    </dl>
+    
+</div>
+
+        </div>
+      </figure>
+      <div id="chartSelectionDownload" class="clearfix">
+        <button
+          id="btnSave"
+          title="Descarregar gràfic com imatge"
+          aria-label="Descarregar gràfic com imatge"
+          class='btn btn-primary btn-download'>
+          Descarregar imatge del gràfic
+        </button><!--
+   --></div>
+    </div>
+
+
+
+        </div>
+      
+    
+      
+        <div role="tabpanel" class="tab-pane " id="tableview">
+          <div style="display: none;">
+            <span id="column-sort-info">Feu clic per a ordenar per aquesta columna</span>
+          </div>
+          <div id="selectionsTable"></div>
+<dl id="tableTargetLines" class="clearfix"></dl>
+
+
+
+
+<div id="selectionTableFooter" class="table-footer-text">
+  <h5 class="sr-only">Chart details</h5>
+    <dl>
+        
+
+        
+        <dt>Àrea geogràfica:</dt>
+        <dd>València</dd>
+        
+
+        <dt class="data-controlled-footer-field unit-from-data">Unitat de mesura:</dt>
+        <dd class="data-controlled-footer-field unit-from-data"></dd>
+
+        
+
+        
+
+        
+
+        
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        >Nota:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        ></dd>
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        >Dades actualitzades per última vegada:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        ></dd>
+        
+        
+    </dl>
+    
+</div>
+
+<div id="tableSelectionDownload" class="clearfix"></div>
+
+        </div>
+      
+    
+      
+        <div role="tabpanel" class="tab-pane " id="mapview" class="map">
+          
+<h4 id="map-heading" class="map-title">Població de 80 o més anys que viuen sols</h4>
+<div id="map" aria-describedby="table-alternative">
+  <img class="map-loading-image" src="/estadistica/assets/img/loading.gif" alt="Carregant mapa" />
+</div>
+
+
+
+
+<div id="mapFooter" class="table-footer-text">
+  <h5 class="sr-only">Chart details</h5>
+    <dl>
+        
+
+        
+        <dt>Àrea geogràfica:</dt>
+        <dd>València</dd>
+        
+
+        <dt class="data-controlled-footer-field unit-from-data">Unitat de mesura:</dt>
+        <dd class="data-controlled-footer-field unit-from-data"></dd>
+
+        
+
+        
+
+        
+
+        
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        >Nota:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="COMMENT_TS"
+        ></dd>
+        
+        <dt
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        >Dades actualitzades per última vegada:</dt>
+        <dd
+          class="data-controlled-footer-field"
+          data-ts-attribute="DATA_LAST_UPDATE"
+        ></dd>
+        
+        
+    </dl>
+    
+</div>
+
+
+        </div>
+      
+    
+  </div>
+  
+
+  </div>
+
+</section>
+
+  
+  <div class="mt-4">
+<ul class="nav nav-tabs" role="tablist">
+    
+    
+        
+        
+        
+        
+        <li role="presentation" class="nav-item">
+            <button
+                type="button"
+                class="nav-link active"
+                data-bs-toggle="tab"
+                id="tab-national"
+                data-bs-target="#national"
+                aria-controls="national"
+                role="tab"
+                data-on="click"
+data-event-category="Tab change"
+data-event-action="Change metadata view"
+data-event-label="Change to custom-translations.local-metadata tab"
+
+            >Metadades locals</button>
+        </li>
+    
+    
+    
+</ul>
+
+<div class="tab-content">
+    
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        <div role="tabpanel" class="tab-pane active" id="national">
+            <article>
+                <p>Aquesta taula proporciona metadades per a l’indicador real disponible a les estadístiques de València més proper a el corresponent indicador global dels ODS. Recordeu que fins i tot quan l’indicador global dels ODS estigui totalment disponible a les estadístiques de València, aquesta taula s’ha de consultar per obtenir informació sobre la metodologia local i altres metadades específics de València.</p>
+
+                <table class="table metadata-content">
+  <tbody>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      
+      
+      
+        
+          
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Objectiu </th>
+        <td>
+          
+            <p>Erradicar la pobresa a tot el món en totes les seues formes</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Destí </th>
+        <td>
+          
+            <p>Reduir com a mínim a la meitat la proporció d’homes, dones, nens i nenes de totes les edats que viuen en la pobresa en totes les seves dimensions d’acord amb les definicions de cada estat.</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Indicador </th>
+        <td>
+          
+            <p>Població de 80 o més anys que viuen sols</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Definició i conceptes </th>
+        <td>
+          
+            <p>Nombre de persones de 80 anys o més que estan empadronades en un full familiar format per una única persona.</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Unitat de mesura </th>
+        <td>
+          
+            <p>Persones</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Fonts de dades </th>
+        <td>
+          
+            <p>0211-Características de la población de València. Padrón municipal de València a 1 de enero de cada año. Pla Valencià d’Estadística 2019-2022.</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Observacions </th>
+        <td>
+          
+            <p>Documentació metodològica sobre l’explotació estadística del Padró Municipal d’Habitants: <a href="https://www.valencia.es/estadistica/Padron/2022/Padron2022Val.pdf">Padró Municipal</a>. 
+El concepte de llar familiar adoptada correspon amb el conjunt de persones residents en un mateix habitatge familiar que apareixen inscrites en un mateix full padronal. No és per tant coincident amb el concepte ampli de llar (persona o conjunt de persones que resideixen habitualment en un mateix habitatge familiar principal) que s’utilitza, per exemple, en l’Enquesta Contínua de Llars. Tampoc és coincident amb el concepte estricte de llar (persona o conjunt de persones que ocupen en comú un habitatge familiar principal o part, i consumeixen i/o comparteixen aliments o altres béns amb càrrec a un mateix pressupost) utilitzat, per exemple, en l’Enquesta de Pressupostos Familiars. La informació referida a llars utilitzada per a aquest indicador és, per tant, una aproximació a la realitat, i ha de ser presa amb una certa cautela en ser obtinguda d’una font l’objecte de la qual no és tractar aquesta variable.  Encara que aquest indicador no és un indicador directe de pobresa, s’ha inclòs en aquesta meta per a reflectir la grandària d’un col·lectiu poblacional amb unes condicions d’ingressos específiques i que requereix d’unes cures especials.</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+      
+      <tr>
+        <th scope="row">Mètode de càlcul </th>
+        <td>
+          
+            <p>Nombre de persones de 80 o més anys d’edat en fulls padronals familiars formats per una única persona registrades en el Padró Municipal d’Habitants de l’Ajuntament de València a 1 de gener de l’any de referència.</p>
+
+          
+        </td>
+        </tr>
+        
+      
+  
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  </tbody>
+</table>
+
+            </article>
+        </div>
+        
+    
+    
+</div>
+
+</div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.1.min.js" integrity="sha256-o88AwQnZB+VDvE9tvIXrMQaPlFFSUTR+nldQm1LuPXQ=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js" integrity="sha384-ficRBwtap/VLzILv81vIvgp30PoJYnlCm96tPpNYHXAf+h9SIThOZxxIzRUzbpAh" crossorigin="anonymous"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js" integrity="sha384-jIAE3P7Re8BgMkT0XOtfQ6lzZgbDw/02WeRMJvXK3WMHBNynEx5xofqia1OHuGh0" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js" integrity="sha512-WFN04846sdKMIP5LKNphMaWzU7YpMyCU245etK3g/2ARYbPK9Ub18eG+ljU96qKRCWh+quCY7yefSmlkQw1ANQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js" integrity="sha256-Y26AMvaIfrZ1EQU49pf6H4QzVTrOI8m9wQYKkftBt4s=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.js" integrity="sha384-kdgUFNEbslNOEAQ/zFH9wjDORAbvN0KUYOpfJIJYPdjtzLXkZsMJAXU9HPpi5B5c" crossorigin="anonymous"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.2.2/dist/chartjs-plugin-annotation.min.js" integrity="sha256-XuHhf6q+GD7fscc96mTm/228GXf1Nn9wOYOE0EgeFzY=" crossorigin="anonymous"></script>
+
+
+<script src="https://unpkg.com/leaflet@1.3.4/dist/leaflet.js" integrity="sha512-nMMmRyTVoLYqjP9hrbed9S+FzjZHW5gY1TWCHA5ckwXZBadntCNs8kEqAWdrb9O7rxbCaA4lKTIWjDXZxflOcA==" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.zoomshowhide@0.1.0/dist/leaflet-zoom-show-hide.js" integrity="sha384-+Ae+bvCvR9gwQHFyh60GUfdqhUAL+S/O5mLeAkmkv2yBQxeLxm3gvLEzYPoXBwbT" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chroma-js/1.4.0/chroma.min.js" integrity="sha384-cU7kVmimPTBpe76764qMxEdujXzlgSm15cCQe6FXFud5DiV4vrJQHUK9S0Lo2cqT" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/iso8601-js-period@0.2.1/iso8601.js" integrity="sha384-vOZkQA9epgnqbXkNdVSlxfyhrOSzYBsL3s3b2CQYn05H6lzrbrb368uBSRSUTAiv" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/gh/socib/Leaflet.TimeDimension@fa36ffee7f6390aadce8c055ca7c60ede7c2134c/dist/leaflet.timedimension.min.js" integrity="sha384-xQ62+wlP0nHf7UhZ81djmqLn+7arwKiMk/dJk+smi+rJhaXPZAeFPX4bEiD9twIy" crossorigin="anonymous"></script>
+<script src="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js" integrity="sha384-btJhAWztz7ttA6ibFC5ppM39nkCPK6CWzRVmsaLcDn37mA3x1TzF1DbFwa6tJpTN" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/gh/torfsen/leaflet.zoomhome@84a0291e80244ed9301cbc09d55850f0af53e602/dist/leaflet.zoomhome.min.js" integrity="sha384-UH2Ux7vOhzo5dH5kWWPmpvCCRCiS0hQ12YQN6qTUJXOpx+HpKePItLNSSm2AxKjF" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-search@2.9.7/dist/leaflet-search.min.js" integrity="sha384-C/UzSz5aXmLxJwe/b9I0CIv+cfLcGIXmfl40m9+kyJhlgNxvWT6+WRjCbA8Eflf/" crossorigin="anonymous"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autotrack/2.4.1/autotrack.js" integrity="sha384-eEX5kO4tdQpY+eTjDbZNPlMm4QhsK+kosSZtkzp+uZk0L5g0lSzmWXWHzKDoOzA7" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0-rc.3/dist/html2canvas.js" integrity="sha384-3qyhlVVDXXiWhzgKIoL/aw+uaXN5kyAFE0Jv2LGoV+nnQnum4ebt1QAtRbjnz9pL" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js" integrity="sha384-KQ8aykg/lc6595wSrMplFVs4kRS66x+EdkX7EQsJ2Pe6FX7l3tMqyD1Am0c2dKBG" crossorigin="anonymous"></script>
+
+
+
+
+
+
+
+<script>translations['general'] = translations['general'] || {};
+    translations['general']['hide'] = 'Ocultar';</script>
+
+<script>translations['search'] = translations['search'] || {};
+    translations['search']['search'] = 'Cerca';</script>
+
+<script src='/estadistica/assets/js/sdg.js?v=20261201075032'></script>
+
+
+    
+    
+    <script src="/estadistica/assets/js/custom.js?v=20261201075032"></script><script>
+    new indicatorInit();
+    new accessibilitySwitcher();
+</script>
+
+<script type="text/javascript" src="https://pym.nprapps.org/pym.v1.min.js"></script>
+<script>
+    new pym.Child();
+</script>
+
+</body>
+</html>

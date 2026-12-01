@@ -2,8 +2,8 @@
 <html lang="ca" class="no-js">
     <head>
         <meta charset="utf-8">
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
-        <script crossorigin="anonymous" src="https://polyfill.io/v3/polyfill.min.js?features=Promise%2CArray.prototype.forEach%2CString.prototype.includes%2CURLSearchParams%2CCustomEvent%2CArray.prototype.includes%2CArray.prototype.filter%2CArray.prototype.some%2CArray.prototype.find%2CArray.prototype.reduce%2CObject.assign%2CArray.isArray%2CObject.values%2CObject.entries%2CArray.from%2CSet%2CArray.prototype.findIndex"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js" integrity="sha384-bPV3mA2eo3edoq56VzcPBmG1N1QVUfjYMxVIJPPzyFJyFZ8GFfN7Npt06Zr23qts" crossorigin="anonymous"></script>
+        <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?version=4.8.0&features=Promise%2CString.prototype.includes%2CCustomEvent%2CArray.prototype.includes%2CArray.prototype.find%2CObject.assign%2CObject.values%2CObject.entries%2CArray.from%2CSet%2CArray.prototype.findIndex%2Cfetch"></script>
 <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/javascript-canvas-to-blob/3.15.0/js/canvas-to-blob.min.js"></script>
 
         <script>
@@ -26,8 +26,9 @@ var opensdg = {
   },
 
   // A hook which can be replaced to alter whether/how the values that are
-  // displayed on indicator tables/graphs get rounded.
-  dataRounding: function(value) {
+  // displayed on indicator tables/graphs get rounded. A "context" parameter
+  // is also passed which contains additional information.
+  dataRounding: function(value, context) {
     // Alterations go here.
     return value;
   },
@@ -38,7 +39,26 @@ var opensdg = {
     this.dataDisplayAlterations.push(callback);
   },
 
+  // Disaggregations which should be ignored on indicator pages.
+  ignoredDisaggregations: null,
+
   language: 'ca',
+
+  language_numbers: 'ca',
+
+  mapColors: {
+    "default": [
+        "#c4e1c6",
+        "#b0d1b3",
+        "#9bc2a1",
+        "#87b28f",
+        "#74a37c",
+        "#60946b",
+        "#4d8559",
+        "#3a7747",
+        "#276836"
+    ]
+},
 };
 
 </script>
@@ -108,12 +128,9 @@ var translations = {
 
 
 
-        <meta name="description" content="">
-        <meta property="og:description" content="">
         
         <meta name="robots" content="noindex, nofollow">
         
-        <link rel="canonical" href="/">
 
         <!--[if IE 9]>
         <script src="/estadistica/assets/js/lib/classList.js"></script>
@@ -124,13 +141,13 @@ var translations = {
 <link rel="icon" type="image/png" sizes="16x16" href="/estadistica/assets/img/favicons/favicon-16x16.png">
 <link rel="icon" type="image/x-icon" href="/estadistica/assets/img/favicons/favicon.ico" />
 
+        
 
         
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
         <link res="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
-        <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css" crossorigin="">
-        <link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/3.2.3/css/fixedColumns.dataTables.min.css" crossorigin="">
-        <link rel="stylesheet" href="/estadistica/assets/css/style.css?v=20221024123126">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css" crossorigin="">
+        <link rel="stylesheet" href="/estadistica/assets/css/style.css?v=20261201075032">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.3.4/dist/leaflet.css"
           integrity="sha512-puBpdR0798OZvTTbP4A8Ix/l+A4dHDD0DGqYW6RQ+9jxkRFclaxxQb/SJAWZfWAkuyeQUytO7+7N4QKrDh+drA=="
           crossorigin=""/>
@@ -140,6 +157,9 @@ var translations = {
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-search@2.9.7/dist/leaflet-search.min.css" crossorigin="">
         <link rel="stylesheet" href="https://cdn.kiprotect.com/klaro/v0.7/klaro.min.css" crossorigin=""/>
         
+
+        
+
 
         <!--[if IE]>
         <link rel="stylesheet" href="/estadistica/assets/css/ie.css">
@@ -153,12 +173,12 @@ layout-indicator
 ">
 <!-- <div class="container"> -->
 
-<script>translations['header'] = {"alpha":"Alfa","default_contrast":"Contrast per defecte","disable_high_contrast":"Desactivar alt contrast","disclaimer":"Aquest és un lloc web en desenvolupament.","enable_high_contrast":"Habilitar alt contrast","high_contrast":"Alt contrast","skip_link":"Saltar al contingut principal","tag_line":"17 Objectius per a transformar el nostre món","toggle_menu":"Menú d'alternança. Feu clic per ampliar o reduir el menú.","toggle_search":"Barra de cerca. Feu clic per ampliar o reduir la barra de cerca."};</script>
+<script>translations['header'] = {"alpha":"Alfa","default_contrast":"Contrast per defecte","disable_high_contrast":"Desactivar alt contrast","disclaimer":"Aquest és un lloc web en desenvolupament.","enable_high_contrast":"Habilitar alt contrast","hide_menu":"Amaga el menú de navegació","high_contrast":"Alt contrast","internet_explorer_message":"Hem detectat que estàs utilitzant Internet Explorer per visitar aquest lloc web. Internet Explorer ara està sent eliminat gradualment per Microsoft. Com a resultat, aquest lloc web ja no admet cap versió d'Internet Explorer. Algunes funcions d'aquest lloc no funcionaran. Hauríeu d'utilitzar un navegador modern com Edge, Chrome, Firefox o Safari. Si teniu dificultats per instal·lar o accedir a un navegador diferent, poseu-vos en contacte amb el vostre equip d'assistència informàtica.","internet_explorer_message_title":"Aquest navegador d'Internet ja no és compatible","logo_title":"Vés a la pàgina d'inici","show_menu":"Mostra el menú de navegació","skip_link":"Saltar al contingut principal","tag_line":"17 Objectius per a transformar el nostre món","toggle_menu":"Menú d'alternança. Feu clic per ampliar o reduir el menú.","toggle_search":"Barra de cerca. Feu clic per ampliar o reduir la barra de cerca."};</script>
 
 <a class="sr-only-focusable" id="skiplink" href="#main-content" tabindex="0">Saltar al contingut principal</a>
 <div class="container internet-explorer-message">
-    <h2 class="internet-explorer-message-title"></h2>
-    <p class="internet-explorer-message-body"></p>
+    <h2 class="internet-explorer-message-title">Aquest navegador d'Internet ja no és compatible</h2>
+    <p class="internet-explorer-message-body">Hem detectat que estàs utilitzant Internet Explorer per visitar aquest lloc web. Internet Explorer ara està sent eliminat gradualment per Microsoft. Com a resultat, aquest lloc web ja no admet cap versió d'Internet Explorer. Algunes funcions d'aquest lloc no funcionaran. Hauríeu d'utilitzar un navegador modern com Edge, Chrome, Firefox o Safari. Si teniu dificultats per instal·lar o accedir a un navegador diferent, poseu-vos en contacte amb el vostre equip d'assistència informàtica.</p>
 </div>
 <div id="disclaimer">
     
@@ -167,10 +187,10 @@ layout-indicator
 <header role="banner" class="">
     <div class="container">
         <nav class="navbar navbar-expand-lg navbar-light flex-wrap align-items-start">
-            <a class="navbar-brand" href="/estadistica/" id="home">
+            <a class="navbar-brand" href="/estadistica/" id="home" aria-label="Vés a la pàgina d'inici" title="Vés a la pàgina d'inici">
     <img src="/estadistica/assets/img/SDG_logo.png" alt="Objetius de Desenvolupament Sostenible - 17 Objectius per a transformar el nostre món" />
 </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Mostra el menú de navegació">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="d-flex flex-wrap w-100 justify-content-between">
@@ -190,7 +210,7 @@ layout-indicator
         <label class="visually-hidden" for="indicator_search">Cerca</label>
         <input class="form-control" type="search" name="q" id="indicator_search" title="Cerca">
         <span class="input-group-append">
-            <button class="btn btn-outline-secondary ms-n5" aria-label="Cerca" id="search-btn" type="submit">
+            <button class="btn btn-outline-secondary ms-n5" aria-label="Cerca al lloc" id="search-btn" type="submit">
                 <i class="fa fa-search"></i>
             </button>
         </span>
@@ -229,7 +249,7 @@ layout-indicator
             </a>
         </li></ul>
 </div></span><a title="Habilitar alt contrast" aria-label="Habilitar alt contrast"
-    data-contrast-switch-to="" href="javascript:void(0)" data-on="click"
+    data-contrast-switch-to="" role="button" href="javascript:void(0)" data-on="click"
 data-event-category="Accessibility"
 data-event-action="Change contrast setting"
 data-event-label="high"
@@ -313,8 +333,9 @@ data-event-label="high"
     <fieldset>
       <legend class="sr-only">Sèrie</legend>
       <% _.each(serieses, function(seriesItem, index) { %>
+        <% var isProxy = (proxySerieses.includes(seriesItem)) %>
         <% var checked = (selectedSeries) ? (selectedSeries==seriesItem) : (index==0); %>
-        <label><input type="radio" name="series" value="<%=seriesItem%>" tabindex=0 <%=checked ? 'checked' : ''%> /> <%=translations.t(seriesItem)%></label>
+        <label><input type="radio" name="series" value="<%=seriesItem%>" tabindex=0 <%=checked ? 'checked' : ''%> /> <%=translations.t(seriesItem)%> <%=isProxy ? proxyPill : ''%></label>
       <% }); %>
     </fieldset>
   
@@ -322,7 +343,7 @@ data-event-label="high"
   
 </script>
 
-<script>translations['indicator'] = {"annotation_2030_target":"Fita 2030","announce_data_added":"Gràfic i taula actualitzats per incloure les dades.","announce_data_not_available":"El gràfic i la taula no mostren dades.","announce_data_removed":"Gràfic i taula actualitzats per excloure les dades.","chart":"Gràfic","chart_annotation":"Anotació en el gràfic","clear_all":"Netegeu-ho tot","clear_selections":"Elimineu seleccions","data_keyboard_navigation":"Premeu Intro per navegar pels punts de dades amb les tecles de fletxa esquerra i dreta.","data_not_available":"Aquesta informació no està disponible. Trieu dades alternatives a mostrar.","data_tabular_alternative":"Per l'alternativa de dades tabulars, vegeu la pestanya Taula.","dataset_size_warning":"Hi ha massa conjunts de dades a mostrar en el gràfic. No es mostrarà tot fins que elimineu algunes seleccions.","download_chart":"Descarregar CSV del gràfic","download_chart_image":"Descarregar imatge del gràfic","download_chart_image_title":"Descarregar gràfic com imatge","download_csv":"Descarregar CSV","download_csv_title":"Descarregar com CSV","download_geojson":"Descarregar GeoJSON","download_geojson_title":"Descarregar com a GeoJSON","download_headline":"Descarregar CSV global","download_headline_title":"Descarregar dades globals com CSV","download_source":"Descarregar CSV font","download_source_sdmx":"Descarregar SDMX font","download_source_sdmx_title":"Descarregar les dades font com SDMX","download_source_title":"Descarregar les dades font com CSV","download_table":"Descarregueu la taula CSV","edit":"Editar","edit_configuration":"Editar la configuració","edit_data":"Editar dades","edit_metadata":"Editar metadades","footnote":"Nota","geographical_area":"Àrea geogràfica","global_metadata":"Metadades globals","global_metadata_blurb":"Aquesta taula proporciona informació sobre les metadades dels indicadors ODS tal com els defineix la Comissió d'Estadística de la ONU. La <a href=\"https://unstats.un.org/sdgs/metadata/\">Divisió d'Estadística de les Nacions Unides proporciona</a> les metadades globals completes.","legend_help":"Feu clic a la llegenda per a eliminar línies individuals del gràfic.","loading":"Carregant","loading_map":"Carregant mapa","map":"Mapa","map_search":"Cercar","map_search_hide":"Ocultar cerca","map_search_show":"Mostrar cerca","map_year_slider":"Control lliscant de l'any","national_metadata":"Metadades nacionals","national_metadata_blurb":"Aquesta taula proporciona metadades de l'indicador real disponible a partir de les estadístiques de %country_name més properes al corresponent indicador global SDG. Recordeu que fins i tot quan l'indicador global d'ODS estigui totalment disponible a partir de les estadístiques de %country_adjective, s'ha de consultar aquesta taula per obtenir informació sobre la metodologia nacional i una altra informació de metadades específics de %country_adjective.","next":"Següent indicador","no_data_hint":"No hi ha opcions disponibles a causa dels filtres anteriors","plot_legend_description":"Llegenda del gràfic: llista de línies incloses en el gràfic","previous":"Indicador anterior","select_all":"Seleccionar-ho tot","series":"Sèrie","series_help":"Trieu categories de les llistes desplegables a continuació per veure diferents desglossaments de les dades. Alguns no estaran disponibles fins que es triï un nivell superior.","source":"Font","sources":"Fonts","status":"Estat de l'indicador","sub_categories":"Subcategoríes","sub_categories_show":"Mostra subcategories:","table":"Taula","table_column_sort":"Feu clic per a ordenar per aquesta columna","tags":"Etiquetes","unit":"Unitat","unit_of_measurement":"Unitat de mesura","units_type":"Tipus d'unitats","variable_hint":"Disponible quan es selecciona «%field»","view_indicator_list":"Veure la llista d'indicadors d'aquest objectiu"};</script>
+<script>translations['indicator'] = {"annotation_2030_target":"Fita 2030","announce_data_added":"Gràfic i taula actualitzats per incloure les dades.","announce_data_not_available":"El gràfic i la taula no mostren dades.","announce_data_removed":"Gràfic i taula actualitzats per excloure les dades.","apply":"Aplicar","cancel":"Cancel · lar","change_breakdowns":"Canviar avaries","chart":"Gràfic","chart_annotation":"Anotació en el gràfic","clear_all":"Netegeu-ho tot","clear_selections":"Elimineu seleccions","data_keyboard_navigation":"Premeu Intro per navegar pels punts de dades amb les tecles de fletxa esquerra i dreta.","data_not_available":"Aquesta informació no està disponible. Trieu dades alternatives a mostrar.","data_tabular_alternative":"Per l'alternativa de dades tabulars, vegeu la pestanya Taula.","dataset_size_warning":"Hi ha massa conjunts de dades a mostrar en el gràfic. No es mostrarà tot fins que elimineu algunes seleccions.","download_chart":"Descarregar CSV del gràfic","download_chart_image":"Descarregar imatge del gràfic","download_chart_image_title":"Descarregar gràfic com imatge","download_csv":"Descarregar CSV","download_csv_title":"Descarregar com CSV","download_geojson":"Descarregar GeoJSON","download_geojson_title":"Descarregar com a GeoJSON","download_headline":"Descarregar CSV global","download_headline_title":"Descarregar dades globals com CSV","download_source":"Descarregar CSV font","download_source_for_disaggregations":"Baixeu CSV font per a les desagregacions","download_source_sdmx":"Descarregar SDMX font","download_source_sdmx_title":"Descarregar les dades font com SDMX","download_source_title":"Descarregar les dades font com CSV","download_table":"Descarregueu la taula CSV","edit":"Editar","edit_configuration":"Editar la configuració","edit_data":"Editar dades","edit_metadata":"Editar metadades","empty_metadata_placeholder":"No disponible per a aquest indicador","empty_metadata_placeholder_sources":"No disponible per a aquesta font","footnote":"Nota","geographical_area":"Àrea geogràfica","global_metadata":"Metadades globals","global_metadata_blurb":"Aquesta taula proporciona informació sobre les metadades dels indicadors ODS tal com els defineix la Comissió d'Estadística de la ONU. La <a href=\"https://unstats.un.org/sdgs/metadata/\">Divisió d'Estadística de les Nacions Unides proporciona</a> les metadades globals completes.","headline_data":"Dades de titular","legend_help":"Feu clic a la llegenda per a eliminar línies individuals del gràfic.","loading":"Carregant","loading_map":"Carregant mapa","map":"Mapa","map_fullscreen":"Veure mapa a pantalla completa","map_fullscreen_exit":"Sortir del mapa a pantalla completa","map_search":"Cercar","map_search_cancel":"Neteja la cerca al mapa","map_search_hide":"Ocultar cerca","map_search_show":"Mostrar cerca","map_slider_back":"Consulta les dades del mapa del període de temps anterior","map_slider_forward":"Consulta les dades del mapa per al proper període de temps","map_slider_keyboard":"Visualitza les dades del mapa durant tot el període de temps utilitzant les tecles de fletxa esquerra i dreta","map_slider_mouse":"Navega per les dades del mapa per període de temps","map_year_slider":"Control lliscant de l'any","map_zoom_home":"Restableix el zoom del mapa predeterminat","map_zoom_in":"Amplia el mapa","map_zoom_out":"Allunya el mapa","national_metadata":"Metadades nacionals","national_metadata_blurb":"Aquesta taula proporciona metadades de l'indicador real disponible a partir de les estadístiques de %country_name més properes al corresponent indicador global SDG. Recordeu que fins i tot quan l'indicador global d'ODS estigui totalment disponible a partir de les estadístiques de %country_adjective, s'ha de consultar aquesta taula per obtenir informació sobre la metodologia nacional i una altra informació de metadades específics de %country_adjective.","next":"Següent indicador","no_data_hint":"No hi ha opcions disponibles a causa dels filtres anteriors","no_headline_data":"No hi ha dades de titulars disponibles","plot_legend_description":"Llegenda del gràfic: llista de línies incloses en el gràfic","previous":"Indicador anterior","proxy":"Proxy","proxy_description":"Aquest indicador conté algunes dades alternatives a les especificades per les Nacions Unides (ONU). Aquest indicador és la concordança més adequada disponible actualment.","select_all":"Seleccionar-ho tot","series":"Sèrie","series_help":"Trieu categories de les llistes desplegables a continuació per veure diferents desglossaments de les dades. Alguns no estaran disponibles fins que es triï un nivell superior.","source":"Font","sources":"Fonts","status":"Estat de l'indicador","sub_categories":"Subcategoríes","sub_categories_show":"Mostra subcategories:","table":"Taula","table_column_sort":"Feu clic per a ordenar per aquesta columna","tags":"Etiquetes","total":"Total","unit":"Unitat","unit_of_measurement":"Unitat de mesura","units_type":"Tipus d'unitats","variable_hint":"Disponible quan es selecciona «%field»","view_indicator_list":"Veure la llista d'indicadors d'aquest objectiu"};</script>
 
 <script>translations['data'] = {"0-10 scale":"Escala de 0 a 10","1000 tn CO2":"1000 tones de CO2","AOWDC":"Agregat de: aigua_desenvolupament local_sostenibilitat transversal","Age":"Edat","Air_Pollutants":"Contaminants de l'aire","Area":"Àrea","Average Ha":"Mitjana de Ha","Average days":"Mitjana de dies","Barcelona Metropolitan Area":"Àrea Metropolitana Barcelona","Barcelona(0-15 population)":"Barcelona(població 0-15 anys)","Basic_Skill":"Habilitats bàsiques","Catalan":"Català","Central position":"Posició central","City":"Ciutat","Commerce":"Comerç","Commerce_Consumption_Tourism":"Comerç_Consum_Turisme","Confidence_Interval_95%":"Interval de confiança 95%","Cultural activity":"Activitat cultural","Cumulated GDP Growth":"Creixement acumulat del PIB","Difference between positive and negative responses":"Diferència entre respostes positives i negatives","Differential higuest lowest rate":"Diferencial de la taxa més baixa","District":"Districte","Domestic":"Domèstic","Embarcacions Auxiliars":"Embarcacions Auxiliars","Embarcacions d'Arrossegament":"Embarcacions d'Arrossegament","Embarcacions d'Arts menors":"Embarcacions d'Arts menors","Embarcacions d'Encerclament":"Embarcacions d'Encerclament","Energy":"Energia","English":"Anglès","Entity":"Entitat","Entrepreneurial Activity Rate":"Taxa d'activitat empresarial","European Union":"Unió Europea","Euros per night":"Euros per nit","Euros per total stay":"Euros per estada total","Female":"Dona","Gender":"Sexe","Geographical_Area":"Àrea Geogràfica","Group_Age":"Edat del grup","High position":"Posició alta","Homeless":"Sense habitatge","Housing":"Habitatge","Inadequate housing":"Habitatge inadequat","Index":"Índex","Index (0-3)":"Índex (0-3)","Industrial":"Industrial","Kg per 1.000 euros of GVA":"Kg per 1.000 euros de VAB","Kg/inhabitant/day":"Kg/habitant/dia","Language":"Idioma","Litres":"Litres","Low position":"Posició baixa","Male":"Home","Mathematics":"Matemàtiques","Mean":"Mitjana","Men":"Homes","Milion cubic meter":"Milions de metres cúbics","Million euros":"Milions d'euros","Mobility and air quality":"Mobilitat i qualitat de l'aire","Month":"Mes","Neighbourhood":"Barri","Number of illegal settlements":"Nombre d'assentaments il·legals","Others":"Altres","Over 64 years":"Més de 64 anys","People living in illegal settlements":"Persones que viuen en assentaments il·legals","Percentage":"Percentatge","Percentage annual variation":"Variació percentual anual","Popular festival":"Festival popular","Port and Airport":"Port i Aeroport","Public library":"Biblioteca pública","Rate per 1.000":"Taxa per 1.000","Rate per 100.000":"Taxa per 100.000","Rate per mil":"Taxa per mil","Rating 0-10":"Puntuació 0-10","Ratio 80/20":"Ràtio 80/20","Roofless":"Sense sostre","Science and Technology":"Ciència i Tecnologia","Social emergencies":"Emergències socials","Spain":"Espanya","Spanish":"Castellà","Tonnes":"Tonelades","Total Emissions":"Emissions totals","Total Number":"Número Total","Total Number in Thousands":"Número total en milers","Total Number per 100.000 inhabitants":"Número total per 100.000 habitants","Transport":"Transport","Type":"Tipus","Type_Cultural_Service":"Tipus de servei cultural","Type_Housing":"Tipus Habitatge","Type_Public_Transport":"Tipus de transport públic","Type_assistance":"Tipus atenció","Type_of_boat":"Tipus d'embarcació","Unsafe housing":"Habitatge insegur","Urban green spaces":"Espais verds urbans","Urgent social situations":"Urgències socials","Value":"Valor","Waste":"Residus","Waste Treatment":"Tractament de residus","Women":"Dones","Year":"Any","m2 per habitant":"m2 per habitant","total":"Total","x1000 Mt of CO2":"x1000 Mt de CO2","x1000 tons of CO2":"x1000 tones de CO2"};</script>
 
@@ -340,7 +361,11 @@ data-event-label="high"
         </li>
         
         <li class="breadcrumb-item">
-            <a href="/estadistica/15" title="Protegir, restaurar i promoure l’ús sostenible dels ecosistemes terrestres, gestionar els boscos de manera sostenible, combatre la desertificació, aturar i revertir la degradació del sòl, i aturar la pèrdua de la biodiversitat">Objectiu 15</a>
+            <a href="/estadistica/15/"
+               title="Objectiu 15 - Vida d&#39;Ecosistemes Terrestres"
+               aria-label="Objectiu  - ">
+               Objectiu 15
+            </a>
         </li>
         
     </ol>
@@ -351,13 +376,13 @@ data-event-label="high"
     
 <div class="previous-next-links d-flex justify-content-between">
     <div class="text-left">
-        <a class="btn btn-primary" href="/estadistica/15-b-1" aria-labelledby="previous-link">
+        <a class="btn btn-primary" href="/estadistica/15-b-1/" aria-labelledby="previous-link">
             <i class="fa fa-chevron-left" aria-hidden="true"></i>
             <span id="previous-link" class="d-none d-md-inline">Indicador anterior</span>
         </a>
     </div>
     <div class="text-right">
-        <a class="btn btn-primary" href="/estadistica/15-b-3" aria-labelledby="next-link">
+        <a class="btn btn-primary" href="/estadistica/15-b-3/" aria-labelledby="next-link">
             <span id="next-link" class="d-none d-md-inline">Següent indicador</span>
             <i class="fa fa-chevron-right" aria-hidden="true"></i>
         </a>
@@ -372,7 +397,7 @@ data-event-label="high"
         <div class="row">
             
             <div class="col-4 col-md-3 col-lg-2 goal-icon goal-tiles">
-                <a href="/estadistica/15" title="Veure la llista d'indicadors d'aquest objectiu">
+                <a href="/estadistica/15/" aria-label="Consulta els objectius i els indicadors de Goal 15" title="Consulta els objectius i els indicadors de Goal 15">
                     <img src="https://open-sdg.org/sdg-translations/assets/img/goals/ca/15.png"
                         alt="Vida d&#39;Ecosistemes Terrestres - Objectiu 15"
                         id="goal-15"
@@ -394,6 +419,8 @@ data-event-label="high"
     </div>
 </div>
 <div id="main-content" class="container goal-15" role="main">
+  
+
   
 
   
@@ -441,12 +468,16 @@ data-event-label="high"
   data-graphtargetlines="null"
   data-graphseriesbreaks="null"
   data-indicatordownloads="null"
-  data-dataschema="{&quot;fields&quot;:[{&quot;name&quot;:&quot;Value&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Valor&quot;},{&quot;name&quot;:&quot;Year&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Any&quot;}]}"
+  data-dataschema="{&quot;fields&quot;:[{&quot;name&quot;:&quot;Year&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Any&quot;},{&quot;name&quot;:&quot;Value&quot;,&quot;type&quot;:&quot;integer&quot;,&quot;title&quot;:&quot;Valor&quot;}]}"
   data-compositebreakdownlabel=""
   data-precision="[]"
+  data-proxy=""
+  data-proxyseries="null"
 >
   
   <span role="status" class="visually-hidden" id="indicator-data-view-status"></span>
+  <span role="status" class="visually-hidden" id="indicator-data-unit-status"></span>
+  <span role="status" class="visually-hidden" id="indicator-data-series-status"></span>
   <div id="indicator-sidebar" class="indicator-sidebar col-md-3">
     <div id="serieses"></div>
 <div id="units"></div>
@@ -472,14 +503,14 @@ data-event-label="high"
   <div id="datatables">
 
     
-    <a href="https://ods-valencia.github.io/data/ca/headline/15-b-2.csv" class="btn btn-primary btn-download" download="indicator_15-b-2.csv" tabindex="0" role="button">Descarregar CSV global</a>
+    <a role="button" href="https://ods-valencia.github.io/data/ca/headline/15-b-2.csv" class="btn btn-primary btn-download" download="indicator_15-b-2.csv" tabindex="0" role="button">Descarregar CSV global</a>
     
-    <a href="https://ods-valencia.github.io/data/ca/data/15-b-2.csv" class="btn btn-primary btn-download" download='indicator_15-b-2.csv' tabindex='0' role='button'>Descarregar CSV font</a>
+    <a role="button" href="https://ods-valencia.github.io/data/ca/data/15-b-2.csv" class="btn btn-primary btn-download" download='indicator_15-b-2.csv' tabindex='0' role='button'>Descarregar CSV font</a>
 
-    <p class="no-js-disaggregation-hint"></p>
+    <p class="no-js-disaggregation-hint">Baixeu CSV font per a les desagregacions</p>
 
     
-    <h3></h3>
+    <h3>Dades de titular</h3>
     <table class="table-responsive table table-hover dataTable no-footer" role="grid">
       <caption>Pressupost municipal destinat a Educació per al Desenvolupament i Ciutadania Global relacionat amb l'ODS 15</caption>
       <thead>
@@ -619,7 +650,9 @@ data-event-label="Change to Table tab"
     <div id="selectionsChart">
       <figure role="group">
         <div id="chart-canvas">
-          <h4 id="chart-heading" class="chart-title">Pressupost municipal destinat a Educació per al Desenvolupament i Ciutadania Global relacionat amb l'ODS 15</h4>
+          <h4 id="chart-heading" class="chart-title">
+            Pressupost municipal destinat a Educació per al Desenvolupament i Ciutadania Global relacionat amb l'ODS 15
+          </h4>
           <div id="chart" class="plot-container">
             <canvas
     role="img"
@@ -675,14 +708,19 @@ data-event-label="Change to Table tab"
         
         
     </dl>
+    
 </div>
 
         </div>
       </figure>
       <div id="chartSelectionDownload" class="clearfix">
-        <button id="btnSave" title="Descarregar gràfic com imatge" class='btn btn-primary btn-download'>
+        <button
+          id="btnSave"
+          title="Descarregar gràfic com imatge"
+          aria-label="Descarregar gràfic com imatge"
+          class='btn btn-primary btn-download'>
           Descarregar imatge del gràfic
-        </button><!-- 
+        </button><!--
    --></div>
     </div>
 
@@ -743,6 +781,7 @@ data-event-label="Change to Table tab"
         
         
     </dl>
+    
 </div>
 
 <div id="tableSelectionDownload" class="clearfix"></div>
@@ -798,11 +837,16 @@ data-event-label="Change to custom-translations.local-metadata tab"
         
         
         
+        
+        
+        
+        
         <div role="tabpanel" class="tab-pane active" id="national">
             <article>
                 <p>Aquesta taula proporciona metadades per a l’indicador real disponible a les estadístiques de València més proper a el corresponent indicador global dels ODS. Recordeu que fins i tot quan l’indicador global dels ODS estigui totalment disponible a les estadístiques de València, aquesta taula s’ha de consultar per obtenir informació sobre la metodologia local i altres metadades específics de València.</p>
 
-                <table class="table">
+                <table class="table metadata-content">
+  <tbody>
   
   
   
@@ -847,11 +891,13 @@ data-event-label="Change to custom-translations.local-metadata tab"
   
   
   
+      
+      
       
         
           
       
-        
+      
       
       
       <tr>
@@ -867,7 +913,7 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
+      
       
       
       <tr>
@@ -883,7 +929,7 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
+      
       
       
       <tr>
@@ -899,43 +945,67 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
+      
+      
         
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
       
       
       <tr>
@@ -951,7 +1021,7 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
+      
       
       
       <tr>
@@ -967,13 +1037,17 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
-          
+      
       
         
           
       
+      
+      
         
+          
+      
+      
       
       
       <tr>
@@ -989,31 +1063,47 @@ data-event-label="Change to custom-translations.local-metadata tab"
       
   
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
-        
-          
+      
       
         
           
       
+      
+      
         
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
+      
+      
       
       
       <tr>
@@ -1030,7 +1120,7 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
       
   
       
-        
+      
       
       
       <tr>
@@ -1047,90 +1137,65 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
       
   
       
-        
-          
       
-        
-          
       
         
           
       
-        
-          
       
-        
-          
       
         
           
       
+      
+      
         
           
       
+      
+      
         
           
       
+      
+      
         
-      
-      
-      <tr>
-        <th scope="row">Dades actualitzades per última vegada </th>
-        <td>
           
-            
-            
-            
-            
-
-            
-              <a href="https://github.com/ods-valencia/data/commit/c6492064449d5f19b28d62bc64db0f344acdd2c7" target="_blank">
-                2022-04-22: see changes on GitHub <span class="visuallyhidden">S'obre en una nova finestra</span>
-              </a>
-            
-
+      
+      
+      
+        
           
-        </td>
-        </tr>
-        
       
-  
+      
       
         
-      
-      
-      
-  
-      
-        
-      
-      
-      <tr>
-        <th scope="row">Metadades actualitzades per última vegada </th>
-        <td>
           
-            
-            
-            
-            
-
-            
-              <a href="https://github.com/ods-valencia/data/commit/d71b92e98f0f4c7018eca37c10c7d2ea34ce55ab" target="_blank">
-                2021-12-15: see changes on GitHub <span class="visuallyhidden">S'obre en una nova finestra</span>
-              </a>
-            
-
+      
+      
+      
+        
           
-        </td>
-        </tr>
-        
       
-  
+      
       
         
+          
       
       
       
+        
+          
+      
+      
+      
+        
+          
+      
+      
+      
+        
+          
   
   
   
@@ -1204,7 +1269,7 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
   
   
   
-  
+  </tbody>
 </table>
 
             </article>
@@ -1237,7 +1302,7 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
         </div>
     
 </div>
-  
+
 </div>
   </div>
 </div>
@@ -1274,21 +1339,20 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
     </div>
 </footer>
 
-<script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.6.1.min.js" integrity="sha256-o88AwQnZB+VDvE9tvIXrMQaPlFFSUTR+nldQm1LuPXQ=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="//cdn.datatables.net/fixedcolumns/3.2.3/js/dataTables.fixedColumns.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.20/lodash.min.js" integrity="sha512-90vH1Z83AJY9DmlWa8WkjkV79yfS2n2Oxhsi2dZbIv0nC4E6m5AbH8Nh156kkM7JePmqD6tcZsfad1ueoaovww==" crossorigin="anonymous"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js" integrity="sha384-ficRBwtap/VLzILv81vIvgp30PoJYnlCm96tPpNYHXAf+h9SIThOZxxIzRUzbpAh" crossorigin="anonymous"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js" integrity="sha384-jIAE3P7Re8BgMkT0XOtfQ6lzZgbDw/02WeRMJvXK3WMHBNynEx5xofqia1OHuGh0" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js" integrity="sha512-WFN04846sdKMIP5LKNphMaWzU7YpMyCU245etK3g/2ARYbPK9Ub18eG+ljU96qKRCWh+quCY7yefSmlkQw1ANQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js" integrity="sha256-Y26AMvaIfrZ1EQU49pf6H4QzVTrOI8m9wQYKkftBt4s=" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.js" integrity="sha384-kdgUFNEbslNOEAQ/zFH9wjDORAbvN0KUYOpfJIJYPdjtzLXkZsMJAXU9HPpi5B5c" crossorigin="anonymous"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.2.2/dist/chartjs-plugin-annotation.min.js" integrity="sha256-XuHhf6q+GD7fscc96mTm/228GXf1Nn9wOYOE0EgeFzY=" crossorigin="anonymous"></script>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/autotrack/2.4.1/autotrack.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0-rc.3/dist/html2canvas.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autotrack/2.4.1/autotrack.js" integrity="sha384-eEX5kO4tdQpY+eTjDbZNPlMm4QhsK+kosSZtkzp+uZk0L5g0lSzmWXWHzKDoOzA7" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0-rc.3/dist/html2canvas.js" integrity="sha384-3qyhlVVDXXiWhzgKIoL/aw+uaXN5kyAFE0Jv2LGoV+nnQnum4ebt1QAtRbjnz9pL" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js" integrity="sha384-KQ8aykg/lc6595wSrMplFVs4kRS66x+EdkX7EQsJ2Pe6FX7l3tMqyD1Am0c2dKBG" crossorigin="anonymous"></script>
 
 
 
@@ -1302,12 +1366,12 @@ El Programa de Sensibilització i Educació per al Desenvolupament i Ciutadania 
 <script>translations['search'] = translations['search'] || {};
     translations['search']['search'] = 'Cerca';</script>
 
-<script src='/estadistica/assets/js/sdg.js?v=20221024123126'></script>
+<script src='/estadistica/assets/js/sdg.js?v=20261201075032'></script>
 
 
     
     
-    <script src="/estadistica/assets/js/custom.js?v=20221024123126"></script><script>
+    <script src="/estadistica/assets/js/custom.js?v=20261201075032"></script><script>
     new indicatorInit();
     new accessibilitySwitcher();
 </script>
